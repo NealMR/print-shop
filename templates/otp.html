@@ -1,37 +1,100 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Print Job Confirmation</title>
+    <title>Print Code - {{ otp }}</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 </head>
+
 <body>
     <div class="container">
         <div class="otp-card">
             <div class="success-icon">✅</div>
-            <h2>Files Uploaded Successfully!</h2>
+            <h2>Submitted Successfully!</h2>
             <div class="otp-display">
-                <p class="otp-label">Your Print Code</p>
+                <p class="otp-label">Your Code</p>
                 <div class="otp-number">{{ otp }}</div>
             </div>
             <div class="file-info">
-                <p>📄 {{ file_count }} file(s) uploaded</p>
+                <p>📄 {{ file_count }} file(s)</p>
                 <p class="total-cost">Total: ₹{{ "%.2f"|format(total_cost) }}</p>
             </div>
             <div class="payment-info">
-                <p class="redirect-message">Redirecting to payment...</p>
-                <div class="spinner-small"></div>
+                <style>
+                    .payment-buttons {
+                        display: flex;
+                        flex-direction: column;
+                        gap: 10px;
+                        margin-bottom: 10px;
+                    }
+
+                    .btn-pay {
+                        display: flex;
+                        align-items: center;
+                        justify-content: center;
+                        padding: 12px;
+                        border-radius: 8px;
+                        text-decoration: none;
+                        font-weight: bold;
+                        color: white;
+                        font-size: 1em;
+                    }
+
+                    .bg-phonepe {
+                        background-color: #5f259f;
+                    }
+
+                    .bg-gpay {
+                        background-color: #3c4043;
+                        border: 1px solid #5f6368;
+                    }
+
+                    .bg-paytm {
+                        background-color: #00b9f5;
+                    }
+
+                    .bg-upi {
+                        background-color: #ff5722;
+                    }
+                </style>
+
+                <p style="margin-bottom: 10px; color: #ccc;">Select your payment app:</p>
+
+                <div class="payment-buttons">
+                    <!-- PhonePe -->
+                    <a href="{{ upi_link.replace('upi://', 'phonepe://') }}" class="btn-pay bg-phonepe">
+                        PhonePe
+                    </a>
+
+                    <!-- Paytm -->
+                    <a href="{{ upi_link.replace('upi://', 'paytmmp://') }}" class="btn-pay bg-paytm">
+                        Paytm
+                    </a>
+
+                    <!-- Google Pay -->
+                    <a href="{{ upi_link.replace('upi://', 'gpay://upi/') }}" class="btn-pay bg-gpay">
+                        Google Pay
+                    </a>
+
+                    <!-- Generic UPI (Fallback) -->
+                    <a href="{{ upi_link }}" class="btn-pay bg-upi">
+                        Other UPI Apps
+                    </a>
+                </div>
+
+                <p style="font-size: 0.8em; color: #888;">Tap a button to pay ₹{{ "%.2f"|format(total_cost) }}</p>
             </div>
-            <p class="instruction">Please wait for vendor to call your OTP</p>
+
+            <p class="instruction">Please tell this code to the shop keeper</p>
+
+            <a href="{{ url_for('main.student') }}" class="btn-secondary"
+                style="margin-top: 20px; display: inline-block;">
+                + Print More Files
+            </a>
         </div>
     </div>
-
-    <script>
-        // Auto-redirect to UPI payment after 2 seconds
-        setTimeout(function() {
-            window.location.href = "{{ upi_link }}";
-        }, 2000);
-    </script>
 </body>
+
 </html>

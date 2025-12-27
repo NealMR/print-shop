@@ -2,29 +2,73 @@ let selectedFiles = [];
 let filesData = [];
 
 // File input change handler
-document.getElementById('fileInput').addEventListener('change', function(e) {
+document.getElementById('fileInput').addEventListener('change', async function (e) {
     const files = Array.from(e.target.files);
 
     if (files.length === 0) return;
 
     // Add new files
-    files.forEach(file => {
+    for (const file of files) {
         if (file.type === 'application/pdf') {
+            const newIndex = selectedFiles.length; // Correct index for new item
             selectedFiles.push(file);
+
+            // Initial placeholder data
             filesData.push({
                 name: file.name,
                 color: 'bw',
-                pages: 'all',
+                pages: 'Counting...', // Temporary status
+                realPageCount: 0,     // Store actual count
                 duplex: 'single',
                 copies: 1,
                 cost: 0
             });
-        }
-    });
 
-    renderFiles();
+            // Render immediately with "Counting..."
+            renderFiles();
+
+            // accurate count
+            try {
+                const pageCount = await countPdfPages(file);
+                // Update data with real count
+                filesData[newIndex].realPageCount = pageCount;
+                filesData[newIndex].pages = 'all'; // Default to all
+
+                // Recalculate (internal) and update UI (pages)
+                calculateFileCost(newIndex);
+                updateUIForFile(newIndex);
+            } catch (error) {
+                console.error("PDF Count Error:", error);
+                filesData[newIndex].pages = '1';
+                filesData[newIndex].realPageCount = 1;
+                calculateFileCost(newIndex);
+            }
+        }
+    }
+
     updateTotal();
+
+    // Reset input to allow selecting the same file again if removed
+    this.value = '';
 });
+
+// Helper to count pages using PDF.js
+async function countPdfPages(file) {
+    const arrayBuffer = await file.arrayBuffer();
+    const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+    return pdf.numPages;
+}
+
+function updateUIForFile(index) {
+    // Updates specific DOM elements to avoid full re-render flicker
+    const pagesInput = document.querySelector(`.file-option[data-index="${index}"][data-field="pages"]`);
+
+    if (pagesInput && filesData[index].pages === 'all') {
+        // Show "all (X pages)" to be helpful
+        pagesInput.value = 'all';
+        pagesInput.placeholder = `Total: ${filesData[index].realPageCount} pages`;
+    }
+}
 
 function renderFiles() {
     const container = document.getElementById('filesContainer');
@@ -60,6 +104,8 @@ function renderFiles() {
 
 function createFileCard(file, index) {
     const data = filesData[index];
+    const pagePlaceholder = data.realPageCount > 0 ? `Total: ${data.realPageCount} pages` : 'e.g., 1-10 or all';
+
     return `
         <div class="file-card" data-index="${index}">
             <div class="file-header">
@@ -84,13 +130,13 @@ function createFileCard(file, index) {
                     </div>
 
                     <div class="form-field">
-                        <label>Pages</label>
+                        <label>Pages (${data.realPageCount || '?'})</label>
                         <input type="text" 
                                class="file-option" 
                                data-index="${index}" 
                                data-field="pages" 
                                value="${data.pages}" 
-                               placeholder="e.g., 1-10 or all">
+                               placeholder="${pagePlaceholder}">
                     </div>
                 </div>
 
@@ -116,9 +162,7 @@ function createFileCard(file, index) {
                 </div>
             </div>
 
-            <div class="file-cost">
-                Cost: <span class="cost-value" id="cost-${index}">₹${data.cost.toFixed(2)}</span>
-            </div>
+                <!-- Cost display removed -->
         </div>
     `;
 }
@@ -126,7 +170,7 @@ function createFileCard(file, index) {
 function attachFileCardListeners() {
     const options = document.querySelectorAll('.file-option');
     options.forEach(option => {
-        option.addEventListener('change', function() {
+        option.addEventListener('change', function () {
             const index = parseInt(this.dataset.index);
             const field = this.dataset.field;
             filesData[index][field] = this.value;
@@ -137,43 +181,15 @@ function attachFileCardListeners() {
 }
 
 function calculateFileCost(index) {
+    // Logic kept for internal data structure if needed, but display removed
+    // We can simplify or keep it to pass data to backend, but backend recalculates anyway.
+    // Keeping minimal logic just to fill the object, but not updating UI.
     const data = filesData[index];
-
-    // Parse pages
-    let pages = 10; // default for "all"
-    if (data.pages !== 'all') {
-        if (data.pages.includes('-')) {
-            const parts = data.pages.split('-');
-            pages = parseInt(parts[1]) - parseInt(parts[0]) + 1;
-        } else {
-            pages = parseInt(data.pages) || 1;
-        }
-    }
-
-    // Get rates (you can make this dynamic by fetching from server)
-    const colorRate = 2.0;
-    const bwRate = 0.5;
-
-    const rate = data.color === 'color' ? colorRate : bwRate;
-    let totalPages = pages * parseInt(data.copies);
-
-    if (data.duplex === 'double') {
-        totalPages = totalPages / 2;
-    }
-
-    const cost = totalPages * rate;
-    filesData[index].cost = cost;
-
-    // Update UI
-    const costElement = document.getElementById(`cost-${index}`);
-    if (costElement) {
-        costElement.textContent = `₹${cost.toFixed(2)}`;
-    }
+    filesData[index].cost = 0; // Dummy value
 }
 
 function updateTotal() {
-    const total = filesData.reduce((sum, file) => sum + file.cost, 0);
-    document.getElementById('totalCost').textContent = `₹${total.toFixed(2)}`;
+    // Removed
 }
 
 function removeFile(index) {
@@ -235,4 +251,4 @@ async function submitAllFiles() {
 
 // Initial calculation for default values
 filesData.forEach((file, index) => calculateFileCost(index));
-updateTotal();
+// updateTotal(); // Removed

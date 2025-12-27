@@ -1,18 +1,101 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Vendor Dashboard</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <style>
+        .badge {
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 0.85em;
+            font-weight: bold;
+        }
+
+        .badge-waiting {
+            background: #FFA500;
+            color: #000;
+        }
+
+        .badge-confirmed {
+            background: #2196F3;
+            color: #fff;
+        }
+
+        .badge-printing {
+            background: #9C27B0;
+            color: #fff;
+        }
+
+        .badge-done {
+            background: #4CAF50;
+            color: #fff;
+        }
+
+        .badge-cancelled {
+            background: #F44336;
+            color: #fff;
+        }
+
+        .btn-action {
+            margin-right: 5px;
+        }
+
+        .btn-danger-small {
+            background: #d32f2f;
+            color: white;
+            border: none;
+            padding: 4px 8px;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        .btn-icon {
+            background: none;
+            border: none;
+            font-size: 1.2em;
+            cursor: pointer;
+            padding: 4px;
+        }
+
+        .btn-icon:hover {
+            transform: scale(1.1);
+        }
+
+        .refresh-spinner {
+            display: inline-block;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+    </style>
 </head>
+
 <body>
     <div class="container-wide">
         <header class="vendor-header">
-            <h1>🖨️ Vendor Dashboard</h1>
-            <div class="stats" id="stats">
-                <span>Jobs Today: <strong id="jobCount">0</strong></span>
-                <span>Total Earned: <strong id="totalEarned">₹0.00</strong></span>
+            <div>
+                <h1>🖨️ Vendor Dashboard</h1>
+                <div style="font-size: 0.9em; color: #888; margin-top: 5px;">
+                    Auto-refreshing <span id="refreshIndicator">●</span>
+                </div>
+            </div>
+
+            <div class="header-actions" style="display: flex; gap: 20px; align-items: center;">
+                <div class="stats" id="stats">
+                    <span>Jobs Today: <strong id="jobCount">0</strong></span>
+                    <span>Total: <strong id="totalEarned">₹0.00</strong></span>
+                </div>
+                <button onclick="clearAllData()" class="btn-danger-small" style="padding: 8px 12px; font-size: 14px;"
+                    title="Clear All Data">🗑️ Reset</button>
+                <a href="{{ url_for('main.settings') }}" class="btn-secondary"
+                    style="padding: 8px 12px; font-size: 14px;">⚙️ Settings</a>
             </div>
         </header>
 
@@ -22,14 +105,14 @@
                     <tr>
                         <th>OTP</th>
                         <th>Files</th>
-                        <th>Total Cost</th>
+                        <th>Cost</th>
                         <th>Status</th>
-                        <th>Action</th>
+                        <th>Actions</th>
                     </tr>
                 </thead>
                 <tbody id="jobsTableBody">
                     <tr>
-                        <td colspan="5" class="no-jobs">No jobs yet...</td>
+                        <td colspan="5" class="no-jobs">Loading jobs...</td>
                     </tr>
                 </tbody>
             </table>
@@ -38,4 +121,5 @@
 
     <script src="{{ url_for('static', filename='js/vendor.js') }}"></script>
 </body>
+
 </html>
