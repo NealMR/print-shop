@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vendor Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="container-wide">
+        <header class="vendor-header">
+            <h1>🖨️ Vendor Dashboard</h1>
+            <div class="stats" id="stats">
+                <span>Jobs Today: <strong id="jobCount">0</strong></span>
+                <span>Total Earned: <strong id="totalEarned">₹0.00</strong></span>
+            </div>
+        </header>
+
+        <div class="jobs-table-container">
+            <table class="jobs-table">
+                <thead>
+                    <tr>
+                        <th>OTP</th>
+                        <th>Files</th>
+                        <th>Total Cost</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody id="jobsTableBody">
+                    <tr>
+                        <td colspan="5" class="no-jobs">No jobs yet...</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/vendor.js') }}"></script>
+</body>
+</html>

@@ -1,0 +1,6 @@
+printshop.db
+uploads/
+__pycache__/
+*.pyc
+.gemini/
+fe.zip

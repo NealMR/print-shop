@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Student Upload - Print Shop</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📄 Print Shop</h1>
+            <p>Upload your documents to print</p>
+        </header>
+
+        <div class="upload-section">
+            <div class="file-upload-area" id="fileUploadArea">
+                <input type="file" id="fileInput" multiple accept=".pdf" style="display: none;">
+                <div class="upload-placeholder" id="uploadPlaceholder">
+                    <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="#E50914" stroke-width="2">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                        <polyline points="17 8 12 3 7 8"></polyline>
+                        <line x1="12" y1="3" x2="12" y2="15"></line>
+                    </svg>
+                    <h3>Select PDF Files</h3>
+                    <p>Tap to choose multiple files</p>
+                    <button type="button" class="btn-primary" onclick="document.getElementById('fileInput').click()">
+                        Choose Files
+                    </button>
+                </div>
+            </div>
+
+            <div id="filesContainer" class="files-container" style="display: none;"></div>
+
+            <div id="totalSection" class="total-section" style="display: none;">
+                <div class="total-cost">
+                    <span>Total Cost:</span>
+                    <span class="cost-amount" id="totalCost">₹0.00</span>
+                </div>
+                <button type="button" class="btn-submit" id="submitBtn" onclick="submitAllFiles()">
+                    Upload & Send
+                </button>
+            </div>
+        </div>
+
+        <div id="loadingOverlay" class="loading-overlay" style="display: none;">
+            <div class="spinner"></div>
+            <p>Uploading files...</p>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/student.js') }}"></script>
+</body>
+</html>
