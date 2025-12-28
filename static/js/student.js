@@ -32,7 +32,7 @@ document.getElementById('fileInput').addEventListener('change', async function (
                 const pageCount = await countPdfPages(file);
                 // Update data with real count
                 filesData[newIndex].realPageCount = pageCount;
-                filesData[newIndex].pages = 'all'; // Default to all
+                filesData[newIndex].pages = `1-${pageCount}`; // Default to range '1-N'
 
                 // Recalculate (internal) and update UI (pages)
                 calculateFileCost(newIndex);
@@ -63,10 +63,11 @@ function updateUIForFile(index) {
     // Updates specific DOM elements to avoid full re-render flicker
     const pagesInput = document.querySelector(`.file-option[data-index="${index}"][data-field="pages"]`);
 
-    if (pagesInput && filesData[index].pages === 'all') {
-        // Show "all (X pages)" to be helpful
-        pagesInput.value = 'all';
-        pagesInput.placeholder = `Total: ${filesData[index].realPageCount} pages`;
+    if (pagesInput) {
+        pagesInput.value = filesData[index].pages;
+        if (filesData[index].realPageCount > 0) {
+            pagesInput.placeholder = `Total: ${filesData[index].realPageCount} pages`;
+        }
     }
 }
 
