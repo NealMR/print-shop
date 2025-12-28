@@ -1,4 +1,5 @@
 @echo off
+cd /d "%~dp0"
 echo Starting Print Shop System...
 
 :: Check if Python is available
@@ -9,11 +10,14 @@ if %errorlevel% neq 0 (
     exit /b
 )
 
-:: Install dependencies
-echo Installing requirements...
-pip install -r requirements.txt
+:: Install dependencies (Skipped to avoid encoding errors - already installed)
+:: pip install -r requirements.txt
+
+:: Start the DNS Server (New Window)
+echo Starting DNS Server...
+start "DNS Server" python dns_server.py
 
 :: Start the Application
-echo Starting Server...
+echo Starting Server (Port 80)...
 python app.py
 pause

@@ -73,17 +73,17 @@ function updateUIForFile(index) {
 
 function renderFiles() {
     const container = document.getElementById('filesContainer');
-    const placeholder = document.getElementById('uploadPlaceholder');
+    const uploadArea = document.getElementById('fileUploadArea');
     const totalSection = document.getElementById('totalSection');
 
     if (selectedFiles.length === 0) {
         container.style.display = 'none';
-        placeholder.style.display = 'flex';
+        uploadArea.style.display = 'block'; // Show upload area
         totalSection.style.display = 'none';
         return;
     }
 
-    placeholder.style.display = 'none';
+    uploadArea.style.display = 'none'; // Hide upload area completely
     container.style.display = 'block';
     totalSection.style.display = 'block';
 

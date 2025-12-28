@@ -13,13 +13,40 @@ main_bp = Blueprint('main', __name__)
 
 # --- Student Routes ---
 
-@main_bp.route('/')
-def index():
-    return redirect(url_for('main.student'))
+# --- Captive Portal Routes ---
+# Android
+@main_bp.route('/generate_204')
+@main_bp.route('/gen_204')
+# Windows
+@main_bp.route('/ncsi.txt')
+@main_bp.route('/connecttest.txt')
+# iOS & macOS
+@main_bp.route('/hotspot-detect.html')
+@main_bp.route('/library/test/success.html')
+# Generic
+@main_bp.route('/canonical.html')
+@main_bp.route('/success.txt')
+def captive_portal_checks():
+    """Intercept connectivity checks from all major operating systems"""
+    print(f"[*] Captive Portal Check intercepted from {request.remote_addr} for {request.path}")
+    # Return 302 redirect to trigger portal detection
+    response = redirect(url_for('main.student_upload'), code=302)
+    response.headers['Cache-Control'] = 'no-cache, no-store, must-revalidate'
+    return response
 
-@main_bp.route('/student')
-def student():
-    shop_name = get_config('vendor_name', 'Print Shop')
+# Catch-all for other random captive portal checks
+@main_bp.app_errorhandler(404)
+def page_not_found(e):
+    # If it looks like a captive portal check (not a static file), redirect
+    # Otherwise return actual 404
+    if request.method == 'GET' and not request.path.startswith('/static'):
+        print(f"[*] 404 Redirect from {request.remote_addr} for {request.path}")
+        return redirect(url_for('main.student_upload'), code=302)
+    return "Not Found", 404
+
+@main_bp.route('/')
+def student_upload():
+    shop_name = get_config('vendor_name') or "Print Shop"
     shop_status = get_config('shop_status', 'Open')
     color_rate = get_config('color_rate', 5.0)
     bw_rate = get_config('bw_rate', 2.0)
